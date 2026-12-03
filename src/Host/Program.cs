@@ -164,6 +164,7 @@ app.MapProspeccionEndpoints();
 app.MapCitasEndpoints();
 app.MapHistoriaClinicaEndpoints();
 app.MapConsultaMedicaEndpoints();
+app.MapEstudiosEndpoints();
 app.MapLaboratorioExternoEndpoints();
 app.MapFacturacionEndpoints();
 app.MapInventoryEndpoints();

@@ -159,7 +159,6 @@ namespace Ginecologia.Modules.ConsultaMedica.Infrastructure.Migrations
             modelBuilder.Entity("Ginecologia.Modules.ConsultaMedica.Domain.ConsultaAttachment", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -195,10 +194,54 @@ namespace Ginecologia.Modules.ConsultaMedica.Infrastructure.Migrations
                     b.ToTable("consulta_attachments", "consulta_medica");
                 });
 
+            modelBuilder.Entity("Ginecologia.Modules.ConsultaMedica.Domain.ConsultaEstudio", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ConsultaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("consulta_id");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("DatosJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("datos");
+
+                    b.Property<DateOnly>("FechaEstudio")
+                        .HasColumnType("date")
+                        .HasColumnName("fecha_estudio");
+
+                    b.Property<Guid>("RealizadoPorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("realizado_por_id");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("tipo");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConsultaId")
+                        .HasDatabaseName("ix_consulta_estudios_consulta");
+
+                    b.ToTable("consulta_estudios", "consulta_medica");
+                });
+
             modelBuilder.Entity("Ginecologia.Modules.ConsultaMedica.Domain.PrescriptionItem", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -256,6 +299,15 @@ namespace Ginecologia.Modules.ConsultaMedica.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Ginecologia.Modules.ConsultaMedica.Domain.ConsultaEstudio", b =>
+                {
+                    b.HasOne("Ginecologia.Modules.ConsultaMedica.Domain.Consulta", null)
+                        .WithMany("Estudios")
+                        .HasForeignKey("ConsultaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Ginecologia.Modules.ConsultaMedica.Domain.PrescriptionItem", b =>
                 {
                     b.HasOne("Ginecologia.Modules.ConsultaMedica.Domain.Consulta", null)
@@ -268,6 +320,8 @@ namespace Ginecologia.Modules.ConsultaMedica.Infrastructure.Migrations
             modelBuilder.Entity("Ginecologia.Modules.ConsultaMedica.Domain.Consulta", b =>
                 {
                     b.Navigation("Attachments");
+
+                    b.Navigation("Estudios");
 
                     b.Navigation("PrescriptionItems");
                 });

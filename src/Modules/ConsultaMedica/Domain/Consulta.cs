@@ -8,6 +8,7 @@ public sealed class Consulta
 {
     private readonly List<PrescriptionItem> _prescriptionItems = [];
     private readonly List<ConsultaAttachment> _attachments = [];
+    private readonly List<ConsultaEstudio> _estudios = [];
     private Consulta() { }
     private Consulta(Guid patientId, DateOnly fecha, Guid registradoPorId)
     { Id = Guid.NewGuid(); PatientId = RequiredId(patientId, nameof(patientId)); Fecha = fecha; RegistradoPorId = RequiredId(registradoPorId, nameof(registradoPorId)); Estado = ConsultaEstado.Borrador; CreatedAtUtc = UpdatedAtUtc = DateTime.UtcNow; }
@@ -39,6 +40,7 @@ public sealed class Consulta
     public string? IndicacionesProximaCita { get; private set; }
     public IReadOnlyList<PrescriptionItem> PrescriptionItems => _prescriptionItems;
     public IReadOnlyList<ConsultaAttachment> Attachments => _attachments;
+    public IReadOnlyList<ConsultaEstudio> Estudios => _estudios;
     public static Consulta CrearBorrador(Guid patientId, DateOnly fecha, Guid registradoPorId) => new(patientId, fecha, registradoPorId);
     public void ActualizarBorrador(int? presionSistolica, int? presionDiastolica, decimal? pesoKg, decimal? tallaCm, DateOnly? fum, string motivoConsulta, string? padecimientoActual, string? hallazgosMamas, string? hallazgosCervixGenitales, string? hallazgosTactoBimanual, decimal? ultrasonidoEndometrioMm, string? ultrasonidoOvarioDerecho, string? ultrasonidoOvarioIzquierdo, string? ultrasonidoSacoGestacionalEmbrion, string? diagnosticoCie, string? diagnosticoDescripcion, string? estudiosSolicitados, string? indicacionesProximaCita, IReadOnlyList<PrescriptionItemInput> prescriptionItems)
     {
@@ -54,6 +56,9 @@ public sealed class Consulta
     public void Finalizar() { EnsureDraft(); Estado = ConsultaEstado.Finalizada; FinalizadaAtUtc = UpdatedAtUtc = DateTime.UtcNow; }
     public void AddAttachment(ConsultaAttachment attachment) { EnsureDraft(); if (attachment.ConsultaId != Id) throw new ArgumentException("El adjunto no pertenece a esta consulta."); _attachments.Add(attachment); UpdatedAtUtc = DateTime.UtcNow; }
     public void RemoveAttachment(ConsultaAttachment attachment) { EnsureDraft(); _attachments.Remove(attachment); UpdatedAtUtc = DateTime.UtcNow; }
+    public ConsultaEstudio AddEstudio(string tipo, DateOnly fechaEstudio, string datosJson, Guid realizadoPorId) { EnsureDraft(); var estudio = ConsultaEstudio.Create(Id, tipo, fechaEstudio, datosJson, realizadoPorId); _estudios.Add(estudio); UpdatedAtUtc = DateTime.UtcNow; return estudio; }
+    public ConsultaEstudio UpdateEstudio(Guid estudioId, DateOnly fechaEstudio, string datosJson) { EnsureDraft(); var estudio = _estudios.SingleOrDefault(x => x.Id == estudioId) ?? throw new KeyNotFoundException($"No existe el estudio {estudioId}."); estudio.Actualizar(fechaEstudio, datosJson); UpdatedAtUtc = DateTime.UtcNow; return estudio; }
+    public void RemoveEstudio(Guid estudioId) { EnsureDraft(); var estudio = _estudios.SingleOrDefault(x => x.Id == estudioId) ?? throw new KeyNotFoundException($"No existe el estudio {estudioId}."); _estudios.Remove(estudio); UpdatedAtUtc = DateTime.UtcNow; }
     private void EnsureDraft() { if (Estado != ConsultaEstado.Borrador) throw new ConsultaFinalizadaException(); }
     private static Guid RequiredId(Guid value, string name) => value == Guid.Empty ? throw new ArgumentException("El identificador es obligatorio.", name) : value;
     private static decimal? Positive(decimal? value, string name) { if (value is <= 0) throw new ArgumentException("El valor debe ser mayor que cero.", name); return value; }
