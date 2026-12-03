@@ -18,8 +18,6 @@ using Ginecologia.Modules.ConsultaMedica.Api;
 using Ginecologia.Modules.ConsultaMedica.Infrastructure;
 using Ginecologia.Modules.LaboratorioExterno.Api;
 using Ginecologia.Modules.LaboratorioExterno.Infrastructure;
-using Ginecologia.Modules.Notificaciones.Api;
-using Ginecologia.Modules.Notificaciones.Infrastructure;
 using Ginecologia.Modules.Pacientes.Api;
 using Ginecologia.Modules.Pacientes.Infrastructure;
 using Ginecologia.Modules.Prospeccion.Api;
@@ -44,12 +42,7 @@ if (string.IsNullOrWhiteSpace(signingKey) || signingKey.Length < 32)
     throw new InvalidOperationException("JWT_SIGNING_KEY debe contener al menos 32 caracteres.");
 
 var jwtOptions = new JwtOptions(signingKey);
-var resendOptions = new ResendOptions(
-    builder.Configuration["RESEND_API_KEY"],
-    builder.Configuration["RESEND_FROM_EMAIL"],
-    builder.Configuration["RESEND_FROM_NAME"]);
-var frontendOptions = new AuthFrontendOptions(builder.Configuration["FRONTEND_URL"] ?? "http://localhost:3000");
-builder.Services.AddAuthModule(connectionString, jwtOptions, frontendOptions);
+builder.Services.AddAuthModule(connectionString, jwtOptions);
 builder.Services.AddUsuariosModule(connectionString);
 builder.Services.AddPacientesModule(connectionString);
 builder.Services.AddProspeccionModule(connectionString);
@@ -59,7 +52,6 @@ builder.Services.AddConsultaMedicaModule(connectionString);
 builder.Services.AddLaboratorioExternoModule(connectionString);
 builder.Services.AddFacturacionModule(connectionString);
 builder.Services.AddInventarioModule(connectionString);
-builder.Services.AddNotificacionesModule(connectionString, resendOptions);
 builder.Services.AddPromocionesModule(connectionString);
 builder.Services.AddAutorizacionModule(connectionString);
 builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
@@ -142,8 +134,6 @@ using (var scope = app.Services.CreateScope())
     await facturacionDbContext.Database.MigrateAsync();
     var inventarioDbContext = scope.ServiceProvider.GetRequiredService<InventarioDbContext>();
     await inventarioDbContext.Database.MigrateAsync();
-    var notificacionesDbContext = scope.ServiceProvider.GetRequiredService<NotificacionesDbContext>();
-    await notificacionesDbContext.Database.MigrateAsync();
     var promocionesDbContext = scope.ServiceProvider.GetRequiredService<PromocionesDbContext>();
     await promocionesDbContext.Database.MigrateAsync();
     var autorizacionDbContext = scope.ServiceProvider.GetRequiredService<AutorizacionDbContext>();
@@ -168,7 +158,6 @@ app.MapEstudiosEndpoints();
 app.MapLaboratorioExternoEndpoints();
 app.MapFacturacionEndpoints();
 app.MapInventoryEndpoints();
-app.MapNotificationEndpoints();
 app.MapPromotionEndpoints();
 app.MapAutorizacionEndpoints();
 

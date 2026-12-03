@@ -20,6 +20,45 @@ public sealed class AuthAccount
     public string Role { get; private set; } = string.Empty;
     public bool IsActive { get; private set; }
     public DateTime CreatedAtUtc { get; private set; }
+    public string? RecoveryAnswer1Hash { get; private set; }
+    public string? RecoveryAnswer2Hash { get; private set; }
+    public string? RecoveryAnswer3Hash { get; private set; }
+    public int RecoveryFailedAttempts { get; private set; }
+    public DateTime? RecoveryLockedUntilUtc { get; private set; }
+
+    public const int MaxRecoveryAttempts = 5;
+    public static readonly TimeSpan RecoveryLockDuration = TimeSpan.FromMinutes(15);
+
+    public bool HasRecoveryAnswers =>
+        !string.IsNullOrWhiteSpace(RecoveryAnswer1Hash) && !string.IsNullOrWhiteSpace(RecoveryAnswer2Hash) && !string.IsNullOrWhiteSpace(RecoveryAnswer3Hash);
+
+    public bool IsRecoveryLocked(DateTime nowUtc) => RecoveryLockedUntilUtc is not null && RecoveryLockedUntilUtc > nowUtc;
+
+    public IReadOnlyList<string?> RecoveryAnswerHashes => [RecoveryAnswer1Hash, RecoveryAnswer2Hash, RecoveryAnswer3Hash];
+
+    public void SetRecoveryAnswers(string answer1Hash, string answer2Hash, string answer3Hash)
+    {
+        if (string.IsNullOrWhiteSpace(answer1Hash) || string.IsNullOrWhiteSpace(answer2Hash) || string.IsNullOrWhiteSpace(answer3Hash))
+            throw new ArgumentException("Las tres respuestas de recuperación son obligatorias.");
+        RecoveryAnswer1Hash = answer1Hash;
+        RecoveryAnswer2Hash = answer2Hash;
+        RecoveryAnswer3Hash = answer3Hash;
+        ClearRecoveryFailures();
+    }
+
+    public void RegisterRecoveryFailure(DateTime nowUtc)
+    {
+        RecoveryFailedAttempts++;
+        if (RecoveryFailedAttempts < MaxRecoveryAttempts) return;
+        RecoveryLockedUntilUtc = nowUtc.Add(RecoveryLockDuration);
+        RecoveryFailedAttempts = 0;
+    }
+
+    public void ClearRecoveryFailures()
+    {
+        RecoveryFailedAttempts = 0;
+        RecoveryLockedUntilUtc = null;
+    }
 
     public static AuthAccount Create(string email, string passwordHash, string role)
     {

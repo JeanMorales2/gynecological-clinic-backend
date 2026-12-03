@@ -15,7 +15,7 @@ public static class ProspeccionServiceCollectionExtensions
         services.AddScoped<GetProspectUseCase>();
         services.AddScoped<ListProspectsUseCase>();
         services.AddScoped<ConvertProspectUseCase>();
-        services.AddScoped<InviteProspectUseCase>();
+        services.AddScoped<ContactProspectUseCase>();
         return services;
     }
 }

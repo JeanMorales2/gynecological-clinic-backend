@@ -49,6 +49,29 @@ namespace Ginecologia.Modules.Auth.Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasColumnName("password_hash");
 
+                    b.Property<string>("RecoveryAnswer1Hash")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("recovery_answer1_hash");
+
+                    b.Property<string>("RecoveryAnswer2Hash")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("recovery_answer2_hash");
+
+                    b.Property<string>("RecoveryAnswer3Hash")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("recovery_answer3_hash");
+
+                    b.Property<int>("RecoveryFailedAttempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("recovery_failed_attempts");
+
+                    b.Property<DateTime?>("RecoveryLockedUntilUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recovery_locked_until_utc");
+
                     b.Property<string>("Role")
                         .IsRequired()
                         .HasMaxLength(32)
@@ -61,54 +84,6 @@ namespace Ginecologia.Modules.Auth.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("accounts", "auth");
-                });
-
-            modelBuilder.Entity("Ginecologia.Modules.Auth.Domain.PasswordResetToken", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<Guid>("AccountId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("account_id");
-
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at_utc");
-
-                    b.Property<DateTime>("ExpiresAtUtc")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("expires_at_utc");
-
-                    b.Property<string>("TokenHash")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("token_hash");
-
-                    b.Property<DateTime?>("UsedAtUtc")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("used_at_utc");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AccountId");
-
-                    b.HasIndex("TokenHash")
-                        .IsUnique();
-
-                    b.ToTable("password_reset_tokens", "auth");
-                });
-
-            modelBuilder.Entity("Ginecologia.Modules.Auth.Domain.PasswordResetToken", b =>
-                {
-                    b.HasOne("Ginecologia.Modules.Auth.Domain.AuthAccount", null)
-                        .WithMany()
-                        .HasForeignKey("AccountId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

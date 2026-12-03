@@ -12,11 +12,11 @@ public sealed class CreateStaffUseCase(IAuthAccountManager accounts, IStaffProfi
         if (!await roleExists.ExecuteAsync(command.Role, cancellationToken)) throw new ArgumentException("El rol no es válido.", nameof(command));
 
         using var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled);
-        var account = await accounts.CreateAsync(new CreateAuthAccountRequest(command.Email, command.Password, command.Role), cancellationToken);
+        var account = await accounts.CreateAsync(new CreateAuthAccountRequest(command.Email, command.Password, command.Role, command.RespuestasRecuperacion), cancellationToken);
         var profile = StaffProfile.Create(account.Id, command.NombreCompleto, command.Telefono, command.Role);
         await profiles.AddAsync(profile, cancellationToken);
         await profiles.SaveChangesAsync(cancellationToken);
         transaction.Complete();
-        return StaffDto.From(profile);
+        return StaffDto.From(profile, recuperacionConfigurada: true);
     }
 }

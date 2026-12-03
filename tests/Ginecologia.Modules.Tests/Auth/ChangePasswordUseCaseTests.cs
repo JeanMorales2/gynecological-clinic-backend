@@ -8,6 +8,8 @@ internal sealed class FakePasswordService : IPasswordService
 {
     public string Hash(AuthAccount account, string password) => $"hash:{password}";
     public bool Verify(AuthAccount account, string password) => account.PasswordHash == Hash(account, password);
+    public string HashSecret(AuthAccount account, string secret) => $"secret:{secret}";
+    public bool VerifySecret(AuthAccount account, string hash, string secret) => hash == HashSecret(account, secret);
 }
 
 internal sealed class FakeAuthAccountRepository : IAuthAccountRepository
@@ -18,6 +20,8 @@ internal sealed class FakeAuthAccountRepository : IAuthAccountRepository
         Task.FromResult(_accounts.Values.FirstOrDefault(a => a.Email == email));
     public Task<AuthAccount?> FindByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
         Task.FromResult(_accounts.GetValueOrDefault(id));
+    public Task<IReadOnlyList<Guid>> ListIdsWithRecoveryAnswersAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<Guid>>(_accounts.Values.Where(a => a.HasRecoveryAnswers).Select(a => a.Id).ToList());
     public Task<bool> HasAccountsAsync(CancellationToken cancellationToken = default) => Task.FromResult(_accounts.Count > 0);
     public Task AddAsync(AuthAccount account, CancellationToken cancellationToken = default) { _accounts[account.Id] = account; return Task.CompletedTask; }
     public Task SaveChangesAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;

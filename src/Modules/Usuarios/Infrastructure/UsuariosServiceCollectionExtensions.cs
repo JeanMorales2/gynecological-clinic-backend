@@ -16,6 +16,8 @@ public static class UsuariosServiceCollectionExtensions
         services.AddScoped<ReactivateStaffUseCase>();
         services.AddScoped<ListStaffUseCase>();
         services.AddScoped<GetStaffUseCase>();
+        services.AddScoped<ResetStaffPasswordUseCase>();
+        services.AddScoped<SetStaffRecoveryAnswersUseCase>();
         return services;
     }
 }

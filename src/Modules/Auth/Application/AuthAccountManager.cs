@@ -12,12 +12,14 @@ public sealed class AuthAccountManager(IAuthAccountRepository accounts, IPasswor
         if (!await roleExists.ExecuteAsync(request.Role, cancellationToken))
             throw new ArgumentException("El rol no es válido.", nameof(request));
 
+        var recoveryAnswers = RecoveryQuestions.NormalizeAll(request.RecoveryAnswers);
         var email = AuthAccount.NormalizeEmail(request.Email);
         if (await accounts.FindByEmailAsync(email, cancellationToken) is not null)
             throw new AuthAccountConflictException(email);
 
         var unhashedAccount = AuthAccount.Create(email, "pending", request.Role);
         var account = AuthAccount.Create(email, passwords.Hash(unhashedAccount, request.Password), request.Role);
+        ApplyRecoveryAnswers(account, recoveryAnswers);
         await accounts.AddAsync(account, cancellationToken);
         await accounts.SaveChangesAsync(cancellationToken);
         return new AuthAccountSummary(account.Id, account.Email, account.Role);
@@ -47,4 +49,35 @@ public sealed class AuthAccountManager(IAuthAccountRepository accounts, IPasswor
         account.Activate();
         await accounts.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task SetPasswordAsync(Guid accountId, string newPassword, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < MinPasswordLength)
+            throw new ArgumentException($"La nueva contraseña debe tener al menos {MinPasswordLength} caracteres.", nameof(newPassword));
+        var account = await accounts.FindByIdAsync(accountId, cancellationToken)
+            ?? throw new KeyNotFoundException("No existe la cuenta de autenticación.");
+        account.SetPasswordHash(passwords.Hash(account, newPassword));
+        account.ClearRecoveryFailures();
+        await accounts.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task SetRecoveryAnswersAsync(Guid accountId, IReadOnlyList<string> answers, CancellationToken cancellationToken = default)
+    {
+        var normalized = RecoveryQuestions.NormalizeAll(answers);
+        var account = await accounts.FindByIdAsync(accountId, cancellationToken)
+            ?? throw new KeyNotFoundException("No existe la cuenta de autenticación.");
+        ApplyRecoveryAnswers(account, normalized);
+        await accounts.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlySet<Guid>> ListAccountIdsWithRecoveryAsync(CancellationToken cancellationToken = default) =>
+        (await accounts.ListIdsWithRecoveryAnswersAsync(cancellationToken)).ToHashSet();
+
+    private const int MinPasswordLength = 8;
+
+    private void ApplyRecoveryAnswers(AuthAccount account, IReadOnlyList<string> normalizedAnswers) =>
+        account.SetRecoveryAnswers(
+            passwords.HashSecret(account, normalizedAnswers[0]),
+            passwords.HashSecret(account, normalizedAnswers[1]),
+            passwords.HashSecret(account, normalizedAnswers[2]));
 }

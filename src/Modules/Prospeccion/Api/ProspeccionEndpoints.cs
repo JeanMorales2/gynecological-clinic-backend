@@ -20,7 +20,7 @@ public static class ProspeccionEndpoints
         prospectos.MapPost("/", CreateAsync);
         prospectos.MapPut("/{id:guid}", UpdateAsync);
         prospectos.MapPost("/{id:guid}/convertir", ConvertAsync);
-        prospectos.MapPost("/{id:guid}/invitar", InviteAsync);
+        prospectos.MapPost("/{id:guid}/contactado", ContactedAsync);
         return endpoints;
     }
 
@@ -70,14 +70,9 @@ public static class ProspeccionEndpoints
         catch (InvalidOperationException exception) { return Results.BadRequest(new { message = exception.Message }); }
     }
 
-    private static async Task<IResult> InviteAsync(Guid id, InviteProspectUseCase useCase, CancellationToken cancellationToken)
+    private static async Task<IResult> ContactedAsync(Guid id, ContactProspectUseCase useCase, CancellationToken cancellationToken)
     {
-        try
-        {
-            var result = await useCase.ExecuteAsync(id, cancellationToken);
-            return Results.Ok(result);
-        }
+        try { return Results.Ok(await useCase.ExecuteAsync(id, cancellationToken)); }
         catch (ProspectNotFoundException) { return Results.NotFound(); }
-        catch (ArgumentException exception) { return Results.BadRequest(new { message = exception.Message }); }
     }
 }

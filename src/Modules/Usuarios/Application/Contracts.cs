@@ -10,12 +10,12 @@ public interface IStaffProfileRepository
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
 }
 
-public sealed record StaffDto(Guid Id, string NombreCompleto, string? Telefono, string Role, bool Activo, DateTime CreatedAtUtc)
+public sealed record StaffDto(Guid Id, string NombreCompleto, string? Telefono, string Role, bool Activo, DateTime CreatedAtUtc, bool RecuperacionConfigurada = false)
 {
-    public static StaffDto From(StaffProfile profile) => new(profile.Id, profile.NombreCompleto, profile.Telefono, profile.Role, profile.Activo, profile.CreatedAtUtc);
+    public static StaffDto From(StaffProfile profile, bool recuperacionConfigurada = false) => new(profile.Id, profile.NombreCompleto, profile.Telefono, profile.Role, profile.Activo, profile.CreatedAtUtc, recuperacionConfigurada);
 }
 
-public sealed record CreateStaffCommand(string Email, string Password, string NombreCompleto, string? Telefono, string Role);
+public sealed record CreateStaffCommand(string Email, string Password, string NombreCompleto, string? Telefono, string Role, IReadOnlyList<string> RespuestasRecuperacion);
 public sealed record UpdateStaffCommand(string NombreCompleto, string? Telefono, string Role);
 public sealed class StaffNotFoundException : KeyNotFoundException
 {
